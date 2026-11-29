@@ -83,4 +83,4 @@ http.createServer(async (req, res) => {
     console.error(e.message);
     send(res, 500, { error: 'server error' });
   }
-}).listen(PORT, () => console.log(`BoloDukaan running at http://localhost:${PORT}  (AI parsing: ${KEY ? 'on' : 'off, set ANTHROPIC_API_KEY'})`));
+}).listen(PORT, '0.0.0.0', () => console.log(`BoloDukaan running on port ${PORT} (AI parsing: ${KEY ? 'on' : 'off, set ANTHROPIC_API_KEY'})`));
