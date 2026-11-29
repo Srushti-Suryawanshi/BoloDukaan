@@ -1,0 +1,14 @@
+
+services:
+  bolodukaan:
+    build: .
+    container_name: bolodukaan
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      BD_MODEL: ${BD_MODEL:-claude-haiku-5-5}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
