@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BoloDukaan</title>
+<meta name="theme-color" content="#e8590c">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff8ee;--card:#fff;--ink:#2b2118;--mut:#7a6a58;--pri:#e8590c;--ok:#2f9e44;--bad:#c92a2a;--line:#f0e0c8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1510;--card:#2a2119;--ink:#f6ead9;--mut:#b8a58e;--pri:#ff8a3d;--ok:#69db7c;--bad:#ff8787;--line:#40332a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1510;--card:#2a2119;--ink:#f6ead9;--mut:#b8a58e;--pri:#ff8a3d;--ok:#69db7c;--bad:#ff8787;--line:#40332a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Devanagari","Noto Sans Tamil",sans-serif;line-height:1.4}
+main{max-width:620px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:4px 0}h1 span{color:var(--pri)}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+input{flex:1;min-width:0}
+.mic{display:block;margin:10px auto;width:104px;height:104px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:44px;cursor:pointer;box-shadow:0 6px 18px rgba(232,89,12,.4)}
+.mic.on{background:var(--bad);animation:p 1s infinite}
+@keyframes p{50%{transform:scale(1.07)}}
+.hint{text-align:center;color:var(--mut);font-size:14px;min-height:20px}
+button.s{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+button.g{background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer}
+a.g{text-decoration:none;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.res{border-left:5px solid var(--ok)}.res.err{border-left-color:var(--bad)}
+.res b{font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.k small{color:var(--mut)}.k div{font-size:22px;font-weight:700}
+.tabs{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap}
+.tabs button.a{background:var(--pri);color:#fff;border-color:var(--pri)}
+.li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.li em{color:var(--mut);font-style:normal;font-size:12px;display:block}
+.low{color:var(--bad);font-weight:700}.pos{color:var(--bad)}.neg{color:var(--ok)}
+.empty{color:var(--mut);text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Bolo<span>Dukaan</span> 🎙️</h1>
+<p class="sub">Just speak. Sales, udhaar, kharcha and stock update by themselves.</p>
+
+<div class="card">
+  <div class="row"><label for="lang">Language</label>
+  <select id="lang">
+    <option value="hi-IN">हिन्दी</option><option value="mr-IN">मराठी</option><option value="ta-IN">தமிழ்</option>
+    <option value="te-IN">తెలుగు</option><option value="gu-IN">ગુજરાતી</option><option value="bn-IN">বাংলা</option><option value="en-IN">English</option>
+  </select>
+  <label style="margin-left:auto;font-size:13px;color:var(--mut)"><input type="checkbox" id="speak" checked style="flex:none"> Voice reply</label><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="ai" checked style="flex:none"> AI understanding</label></div>
+  <button class="mic" id="mic" aria-label="Tap and speak">🎤</button>
+  <div class="hint" id="hint">Tap the mic and speak</div>
+  <div class="row" style="margin-top:8px"><input id="txt" placeholder="…or type here, e.g. Ramesh ne 200 udhaar liye"><button class="s" id="go">Add</button></div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div id="result"></div>
+
+<div class="grid" id="sum"></div>
+
+<div class="tabs" id="tabs">
+  <button class="g a" data-t="credit">Udhaar</button><button class="g" data-t="stock">Stock</button><button class="g" data-t="log">History</button>
+</div>
+<div class="card" id="panel"></div>
+<div class="row"><button class="g" id="daily">🔊 Daily summary</button><button class="g" id="undo">↩ Undo last</button><button class="g" id="reset">Clear all data</button></div>
+<div class="card" style="margin-top:12px"><b>☁ Cloud backup</b><div class="row" style="margin-top:8px"><input id="shopc" placeholder="Shop code, e.g. sharma-kirana-4821"><button class="s" id="conn">Connect</button></div><div class="hint" id="sync" style="text-align:left;margin-top:6px">Not connected. Data stays on this device.</div></div>
+<p class="sub" style="margin-top:14px">Voice recognition needs Chrome or Edge and a microphone. If it is unavailable, typing works the same. Use a long, hard-to-guess shop code, since anyone who knows it can see your data.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+const blank=()=>({sales:[],exp:[],credit:{},stock:{},log:[]});
+let S=blank(),prev=null,tab='credit';
+try{const r=localStorage.getItem('bd1');if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+const setSync=t=>{const e=document.getElementById('sync');if(e)e.textContent=t};
+const shop=()=>{try{return localStorage.getItem('bdshop')||''}catch(e){return ''}};
+const save=()=>{S.u=Date.now();try{localStorage.setItem('bd1',JSON.stringify(S))}catch(e){}pushSoon()};
+let ptm;function pushSoon(){if(!shop())return;clearTimeout(ptm);ptm=setTimeout(push,800)}
+async function push(){try{setSync('Syncing…');const r=await fetch('api/data/'+encodeURIComponent(shop()),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});setSync(r.ok?'☁ Synced at '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'⚠ Sync failed')}catch(e){setSync('⚠ Offline. Will sync on next change.')}}
+async function pull(){const c=shop();if(!c)return;try{const r=await fetch('api/data/'+encodeURIComponent(c));if(r.status===404){push();return}if(!r.ok){setSync('⚠ Sync failed');return}const d=await r.json();if((d.u||0)>(S.u||0)){S=Object.assign(blank(),d);try{localStorage.setItem('bd1',JSON.stringify(S))}catch(e){}render();setSync('☁ Loaded from cloud')}else if((S.u||0)>(d.u||0))push();else setSync('☁ Up to date')}catch(e){setSync('⚠ Offline')}}
+
+/* ---------- number parsing (digits + spoken words) ---------- */
+const DIG={'०':0,'१':1,'२':2,'३':3,'४':4,'५':5,'६':6,'७':7,'८':8,'९':9,'௦':0,'௧':1,'௨':2,'௩':3,'௪':4,'௫':5,'௬':6,'௭':7,'௮':8,'௯':9};
+const SM={ek:1,एक:1,ஒன்று:1,do:2,दो:2,दोन:2,இரண்டு:2,teen:3,तीन:3,மூன்று:3,char:4,chaar:4,चार:4,நான்கு:4,paanch:5,panch:5,पांच:5,पाच:5,ஐந்து:5,chhe:6,che:6,छह:6,सहा:6,saat:7,सात:7,aath:8,आठ:8,nau:9,नौ:9,नऊ:9,das:10,दस:10,दहा:10,bees:20,बीस:20,vis:20,पच्चीस:25,pachees:25,tees:30,तीस:30,chalis:40,चालीस:40,pachas:50,पचास:50,pachaas:50,पन्नास:50,saath:60,साठ:60,assi:80,अस्सी:80};
+const HUN=['sau','सौ','शे','शंभर','nuru','நூறு'],THO=['hazaar','hajar','हजार','हज़ार','हजार','हजारे'];
+function toNum(t){
+  t=t.replace(/[०-९௦-௯]/g,c=>DIG[c]);
+  const m=t.match(/\d+(?:\.\d+)?/);if(m)return parseFloat(m[0]);
+  let tot=0,cur=0,f=false;
+  for(const w of t.toLowerCase().split(/\s+/)){
+    if(w in SM){cur+=SM[w];f=true}
+    else if(HUN.includes(w)){cur=(cur||1)*100;f=true}
+    else if(THO.includes(w)){tot+=(cur||1)*1000;cur=0;f=true}
+  }
+  return f?tot+cur:null;
+}
+
+/* ---------- intent parsing ---------- */
+const K={
+ pay:['wapas','vapas','chukaya','chukaye','returned','paid','parat','वापस','चुकाए','चुकवले','परत','जमा','திருப்பி'],
+ credit:['udhaar','udhar','udhari','credit','उधार','उधारी','कर्ज','कडे','उधारे','கடன்','kadan'],
+ exp:['kharcha','kharch','kharche','expense','spent','खर्च','खर्चा','खर्चे','செலவு','selavu'],
+ sale:['sales','sale','bikri','bikree','becha','beche','sold','बिक्री','बेचा','बेचे','विक्री','विकले','विकलं','விற்பனை','vilpanai'],
+ low:['kam','khatam','low','over','कम','खत्म','संपला','संपले','संपलं','குறைவு','kurai','finish'],
+ add:['aaya','aaye','aya','purchased','bought','आया','आए','आली','आले','आणले','खरेदी','kharedi']
+};
+const STOP=new Set(['ka','ki','ke','ko','ne','ho','raha','rahi','rahe','hai','hua','gaya','aaj','today','rupaye','rupees','rupaya','rs','rupay','रुपये','रुपए','रुपया','ने','को','का','की','के','है','हो','रहा','रही','आज','चा','ची','चे','चं','आहे','झाले','kilo','kg','packet','पैकेट','किलो','लिटर','litre','liter','stock','स्टॉक','स्टॉक्','me','mein','में','मध्ये','liye','लिए','ली','लिये','diye','दिए','की','hui','hue','हुई','हुए','ஆகும்','the','is','of','a','sales','sale']);
+const has=(t,a)=>a.some(k=>t.includes(k));
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function words(t){return t.replace(/[.,!?।]/g,' ').split(/\s+/).filter(Boolean)}
+function getName(t){
+  const m=t.match(/(\S+)\s+(?:ne|ko|ने|को|नी|ला|क्कु|ku)(?:\s|$)/i);
+  if(m&&!/^\d/.test(m[1]))return cap(m[1]);
+  const all=[...K.pay,...K.credit];
+  const w=words(t).find(x=>!/\d/.test(x)&&!STOP.has(x.toLowerCase())&&!all.includes(x.toLowerCase())&&!(x.toLowerCase() in SM)&&!HUN.includes(x)&&!THO.includes(x));
+  return w?cap(w):null;
+}
+function getItem(t){
+  const bad=new Set([...K.low,...K.add]);
+  const w=words(t).filter(x=>!/\d/.test(x)&&!STOP.has(x.toLowerCase())&&!bad.has(x.toLowerCase())&&!(x.toLowerCase() in SM)&&!HUN.includes(x)&&!THO.includes(x));
+  return w.length?cap(w.join(' ')):null;
+}
+function parse(raw){
+  const t=raw.trim(),l=t.toLowerCase(),n=toNum(t);
+  if(has(l,K.low)&&(l.includes('stock')||l.includes('स्टॉक')||!n)){const it=getItem(t);return it?{type:'low',item:it}:{type:'?'}}
+  if(has(l,K.add)&&n){const it=getItem(t);return it?{type:'add',item:it,qty:n}:{type:'?'}}
+  if(has(l,K.pay)&&n){const nm=getName(t);return nm?{type:'pay',name:nm,amt:n}:{type:'?'}}
+  if(has(l,K.credit)&&n){const nm=getName(t);return nm?{type:'credit',name:nm,amt:n}:{type:'?'}}
+  if(has(l,K.exp)&&n)return{type:'exp',amt:n};
+  if(has(l,K.sale)&&n)return{type:'sale',amt:n};
+  return{type:'?'};
+}
+
+/* ---------- AI parser (falls back to rules) ---------- */
+let AIOK=true;
+const okAct=x=>x&&(((x.type==='sale'||x.type==='exp')&&x.amt>0)||((x.type==='credit'||x.type==='pay')&&x.name&&x.amt>0)||(x.type==='low'&&x.item)||(x.type==='add'&&x.item&&x.qty>0)||(x.type==='price'&&x.item&&x.price>0));
+async function llmParse(raw){
+  if(!$('ai').checked||!AIOK)return null;
+  try{
+    const known=Object.keys(S.credit).concat(Object.keys(S.stock)).join(', ');
+    const res=await fetch('api/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:raw,known})});
+    if(!res.ok){if(res.status===501)AIOK=false;return null}
+    const r=await res.json();if(!Array.isArray(r))return null;
+    return r.map(x=>x&&({type:x.type,amt:+x.amt||0,qty:+x.qty||0,price:+x.price||0,unit:x.unit?String(x.unit).slice(0,12):'',name:x.name?cap(String(x.name).slice(0,40)):null,item:x.item?cap(String(x.item).slice(0,40)):null})).filter(okAct);
+  }catch(e){return null}
+}
+
+/* ---------- apply ---------- */
+function apply(p,raw){
+  const d=today();let msg;
+  prev=JSON.stringify(S);
+  if(p.type==='sale'){S.sales.push({a:p.amt,d,i:p.item||null});msg=`Sale ${inr(p.amt)} recorded`;
+    if(p.item&&p.qty&&S.stock[p.item]&&S.stock[p.item].qty!=null){const s=S.stock[p.item];s.qty=Math.max(0,s.qty-p.qty);msg+=`. ${p.item} left: ${s.qty} ${s.unit||''}`}}
+  else if(p.type==='exp'){S.exp.push({a:p.amt,d});msg=`Expense ${inr(p.amt)} recorded`}
+  else if(p.type==='credit'){S.credit[p.name]=(S.credit[p.name]||0)+p.amt;msg=`${p.name} owes you ${inr(S.credit[p.name])} in total`}
+  else if(p.type==='pay'){S.credit[p.name]=Math.max(0,(S.credit[p.name]||0)-p.amt);msg=`${p.name} paid ${inr(p.amt)}. Balance ${inr(S.credit[p.name])}`}
+  else if(p.type==='low'){const s=S.stock[p.item]||{qty:null};s.low=true;S.stock[p.item]=s;msg=`${p.item} marked as low stock`}
+  else if(p.type==='add'){const s=S.stock[p.item]||{qty:0};s.qty=(s.qty||0)+p.qty;s.low=false;if(p.price)s.price=p.price;if(p.unit)s.unit=p.unit;S.stock[p.item]=s;msg=`${p.item} stock increased by ${p.qty} ${p.unit||''}`.trim()+(p.price?` at ${inr(p.price)}`:'')}
+  else if(p.type==='price'){const s=S.stock[p.item]||{qty:null};s.price=p.price;S.stock[p.item]=s;msg=`${p.item} price set to ${inr(p.price)}`}
+  S.log.unshift({raw,msg,t:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),d});
+  S.log=S.log.slice(0,60);save();return msg;
+}
+async function handle(raw){
+  raw=raw.trim();if(!raw)return;
+  $('result').innerHTML='<div class="card res"><b>Thinking…</b></div>';
+  let list=await llmParse(raw);const ai=!!(list&&list.length);
+  if(!ai)list=[parse(raw)];
+  list=list.filter(x=>x.type!=='?');
+  const p=list.length?list[0]:{type:'?'};let html,say;
+  if(p.type==='?'){
+    html=`<div class="card res err"><b>Couldn’t understand</b><br><span class="sub">“${esc(raw)}”<br>Try: “aaj 500 rupaye ki sales hui”, “Ramesh ne 200 udhaar liye”, “rice ka stock kam hai”.</span></div>`;say='Samajh nahi aaya, phir se boliye';
+  }else{
+    const snap=JSON.stringify(S);
+    const msg=list.map(x=>apply(x,raw)).join('. ');prev=snap;
+    html=`<div class="card res"><b>✓ ${esc(msg)}</b><br><span class="sub">Heard: “${esc(raw)}”${ai?' · understood by AI':''}</span></div>`;say=msg;
+  }
+  $('result').innerHTML=html;render();
+  if($('speak').checked&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(say);u.lang=$('lang').value;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+}
+
+/* ---------- render ---------- */
+function render(){
+  const d=today();
+  const ts=S.sales.filter(x=>x.d===d).reduce((a,b)=>a+b.a,0),te=S.exp.filter(x=>x.d===d).reduce((a,b)=>a+b.a,0);
+  const out=Object.values(S.credit).reduce((a,b)=>a+b,0);
+  $('sum').innerHTML=`<div class="k"><small>Today’s sales</small><div class="neg">${inr(ts)}</div></div><div class="k"><small>Today’s expenses</small><div>${inr(te)}</div></div><div class="k"><small>Profit today</small><div>${inr(ts-te)}</div></div><div class="k"><small>Udhaar to collect</small><div class="pos">${inr(out)}</div></div>`;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('a',b.dataset.t===tab));
+  let h='';
+  if(tab==='credit'){
+    const e=Object.entries(S.credit).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    h=e.length?e.map(([n,v])=>`<div class="li"><span>👤 ${esc(n)}</span><span><b class="pos">${inr(v)}</b> <a class="g" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Namaste '+n+', aapka '+inr(v)+' udhaar baaki hai. Kripya jald chukaye. Dhanyavaad!')}">📲 Remind</a></span></div>`).join(''):'<div class="empty">No udhaar yet. Say “Ramesh ne 200 udhaar liye”.</div>';
+  }else if(tab==='stock'){
+    const e=Object.entries(S.stock);
+    h=e.length?e.map(([n,v])=>{const low=v.low||(v.qty!=null&&v.qty<=(v.min??5));return `<div class="li"><span>📦 ${esc(n)}<em>${v.qty!=null?v.qty+' '+esc(v.unit||'units'):'quantity unknown'}${v.price?' · '+inr(v.price)+' each · value '+inr(v.price*(v.qty||0)):''}</em><em>Alert at ≤ <input class="mn" type="number" min="0" data-i="${esc(n)}" value="${v.min??5}" style="width:64px;padding:2px 6px"></em></span>${low?'<span class="low">⚠ Reorder</span>':'<span class="neg">OK</span>'}</div>`}).join('')+`<div class="li"><b>Total stock value</b><b>${inr(e.reduce((a,[,v])=>a+(v.price||0)*(v.qty||0),0))}</b></div>`:'<div class="empty">No items yet. Say “rice ka stock kam ho raha hai”.</div>';
+  }else{
+    h=S.log.length?S.log.map(x=>`<div class="li"><span>${esc(x.msg)}<em>“${esc(x.raw)}”</em></span><em>${x.t}</em></div>`).join(''):'<div class="empty">Nothing yet.</div>';
+  }
+  $('panel').innerHTML=h;
+}
+
+/* ---------- voice ---------- */
+const EX={'hi-IN':['Aaj 500 rupaye ki sales hui','Ramesh ne 200 rupaye udhaar liye','Rice ka stock kam ho raha hai','Ramesh ne 100 rupaye wapas diye','Aaj 150 rupaye ka kharcha','Do kilo chawal 100 rupaye mein becha','Das kilo rice aaya, 50 rupaye kilo'],
+'mr-IN':['आज 500 रुपयांची विक्री झाली','सुरेश ने 200 रुपये उधार घेतले','तांदूळ स्टॉक कमी आहे'],
+'ta-IN':['இன்று 500 ரூபாய் விற்பனை','Kumar 200 rupees kadan','Rice stock kurai'],
+'te-IN':['Aaj 300 sales','Ravi ne 100 udhaar'],'gu-IN':['Aaj 400 sales','Mehul ne 150 udhaar'],'bn-IN':['Aaj 250 sales','Rahim ne 100 udhaar'],
+'en-IN':['Sales today 500 rupees','Ramesh took 200 rupees credit','Rice stock is low','Ramesh paid 100 rupees','Expense 150 rupees tea']};
+function chips(){$('chips').innerHTML=(EX[$('lang').value]||EX['hi-IN']).map(x=>`<button class="g">${esc(x)}</button>`).join('');
+  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>handle(b.textContent))}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false;
+$('mic').onclick=()=>{
+  if(!SR){$('hint').textContent='Voice not supported in this browser. Please type or tap an example.';return}
+  if(on){rec.stop();return}
+  try{
+    rec=new SR();rec.lang=$('lang').value;rec.interimResults=true;rec.continuous=false;
+    rec.onstart=()=>{on=true;$('mic').classList.add('on');$('hint').textContent='Listening… speak now'};
+    rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('hint').textContent='“'+s+'”';if(e.results[e.results.length-1].isFinal){$('txt').value='';handle(s)}};
+    rec.onerror=e=>{$('hint').textContent=e.error==='not-allowed'?'Microphone blocked. Allow mic access, or type instead.':'Voice error ('+e.error+'). You can type instead.'};
+    rec.onend=()=>{on=false;$('mic').classList.remove('on')};
+    rec.start();
+  }catch(e){$('hint').textContent='Could not start the microphone. Please type instead.'}
+};
+$('daily').onclick=()=>{
+  const d=today(),ts=S.sales.filter(x=>x.d===d).reduce((a,b)=>a+b.a,0),te=S.exp.filter(x=>x.d===d).reduce((a,b)=>a+b.a,0);
+  const ow=Object.entries(S.credit).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3),lo=Object.entries(S.stock).filter(x=>x[1].low).map(x=>x[0]);
+  const hi=$('lang').value==='hi-IN';
+  let t=hi?`आज की बिक्री ${ts} रुपये, खर्च ${te} रुपये, मुनाफा ${ts-te} रुपये।`:`Today’s sales ${ts} rupees, expenses ${te} rupees, profit ${ts-te} rupees.`;
+  if(ow.length)t+=hi?` उधार बाकी: ${ow.map(x=>x[0]+' '+x[1]+' रुपये').join(', ')}।`:` Udhaar pending: ${ow.map(x=>x[0]+' '+x[1]+' rupees').join(', ')}.`;
+  if(lo.length)t+=hi?` कम स्टॉक: ${lo.join(', ')}।`:` Low stock: ${lo.join(', ')}.`;
+  $('result').innerHTML=`<div class="card res"><b>Daily summary</b><br><span class="sub">${esc(t)}</span></div>`;
+  if('speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(t);u.lang=hi?'hi-IN':'en-IN';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+};
+$('go').onclick=()=>{handle($('txt').value);$('txt').value=''};
+$('txt').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('lang').onchange=chips;
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render()}};
+$('undo').onclick=()=>{if(prev){S=JSON.parse(prev);prev=null;save();$('result').innerHTML='<div class="card res"><b>↩ Last entry undone</b></div>';render()}};
+$('reset').onclick=()=>{if(confirm('Delete all records?')){S=blank();prev=null;save();$('result').innerHTML='';render()}};
+$('panel').onchange=e=>{const i=e.target.dataset.i;if(i&&e.target.classList.contains('mn')&&S.stock[i]){S.stock[i].min=+e.target.value||0;S.stock[i].low=false;save();render()}};
+$('shopc').value=shop();
+$('conn').onclick=()=>{const c=$('shopc').value.trim();if(!/^[A-Za-z0-9_-]{4,64}$/.test(c)){setSync('Use 4 to 64 letters, numbers, - or _');return}try{localStorage.setItem('bdshop',c)}catch(e){}pull()};
+chips();render();pull();
+</script>
+</body>
+</html>
